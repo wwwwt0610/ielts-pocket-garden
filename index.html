@@ -55,6 +55,77 @@
         </article>
       </section>
 
+      <section class="panel" id="tools">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Study Tools</p>
+            <h2>打开就能学的工具箱</h2>
+          </div>
+          <span class="time-pill">内置练习</span>
+        </div>
+        <div class="tool-tabs" role="tablist" aria-label="学习工具">
+          <button class="tool-tab active" type="button" data-tool="words">词书</button>
+          <button class="tool-tab" type="button" data-tool="listening">听力</button>
+          <button class="tool-tab" type="button" data-tool="speaking">口语</button>
+        </div>
+
+        <div class="tool-pane active" id="tool-words">
+          <div class="tool-summary">
+            <span id="bookProgress">0 / 0</span>
+            <span id="bookTopic">IELTS Topic Words</span>
+          </div>
+          <article class="word-card-large">
+            <p id="bookTag">Topic</p>
+            <h3 id="bookWord">word</h3>
+            <button class="text-button" id="speakWordBtn" type="button">朗读</button>
+            <div class="word-detail" id="wordDetail">
+              <strong id="bookMeaning">释义</strong>
+              <small id="bookExample">Example sentence.</small>
+            </div>
+          </article>
+          <div class="tool-actions">
+            <button class="primary" id="revealWordBtn" type="button">看释义</button>
+            <button class="text-button" id="wordHardBtn" type="button">不熟</button>
+            <button class="text-button" id="wordAgainBtn" type="button">模糊</button>
+            <button class="text-button" id="wordKnownBtn" type="button">认识</button>
+          </div>
+          <p class="tiny-note">词书先内置高频雅思主题词。你每点一次“不熟/模糊/认识”，都会自动记录学习时间和掌握情况。</p>
+        </div>
+
+        <div class="tool-pane" id="tool-listening">
+          <article class="listening-card">
+            <p class="prompt-label" id="listeningScene">Campus</p>
+            <h3 id="listeningTitle">听写小练习</h3>
+            <p id="listeningPrompt">点击播放，先听意思，再填关键词。</p>
+            <button class="primary" id="playListeningBtn" type="button">播放音频</button>
+            <input id="dictationInput" type="text" placeholder="输入你听到的关键词或整句">
+            <div class="tool-actions">
+              <button class="text-button" id="checkListeningBtn" type="button">检查</button>
+              <button class="text-button" id="showListeningBtn" type="button">看原文</button>
+              <button class="text-button" id="nextListeningBtn" type="button">下一题</button>
+            </div>
+            <div class="feedback-card" id="listeningFeedback">听力内容是原创雅思场景句，适合做 3-5 分钟低压力听写。</div>
+          </article>
+        </div>
+
+        <div class="tool-pane" id="tool-speaking">
+          <article class="speaking-tool-card">
+            <p class="prompt-label" id="toolSpeakingType">Part 1</p>
+            <h3 id="toolSpeakingQuestion">Speaking question</h3>
+            <p id="toolSpeakingTip">准备 15 秒，然后说 45-90 秒。</p>
+            <div class="tool-actions">
+              <button class="primary" id="toolNewSpeakingBtn" type="button">换题</button>
+              <button class="text-button" id="recordSpeakingBtn" type="button">开始录音</button>
+              <button class="text-button" id="stopSpeakingBtn" type="button">停止</button>
+            </div>
+            <audio id="speakingPlayback" controls></audio>
+            <textarea id="toolSpeakingNotes" rows="4" placeholder="听完自己的录音后，写一句：我下次要改什么？"></textarea>
+            <button class="primary" id="saveSpeakingPracticeBtn" type="button">保存本次口语练习</button>
+            <div class="feedback-card" id="recordingStatus">录音只保存在当前页面临时播放，不会上传。</div>
+          </article>
+        </div>
+      </section>
+
       <section class="panel" id="progress">
         <div class="section-head">
           <div>
@@ -220,7 +291,7 @@
 
     <nav class="bottom-nav" aria-label="主导航">
       <a href="#today">今日</a>
-      <a href="#speaking">口语</a>
+      <a href="#tools">工具</a>
       <a href="#progress">记录</a>
       <a href="#resources">资源</a>
     </nav>

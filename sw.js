@@ -1,4 +1,4 @@
-const CACHE_NAME = "ielts-pocket-garden-v2";
+const CACHE_NAME = "ielts-pocket-garden-v3";
 const ASSETS = [
   "./",
   "./index.html",

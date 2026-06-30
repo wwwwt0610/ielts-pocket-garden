@@ -152,11 +152,68 @@ const mockQuestions = [
   "Reading mini-task: 读一段科普文章，找出 2 个同义替换和 1 个转折句。"
 ];
 
+const ieltsWordbook = [
+  { word: "sustainable", meaning: "可持续的", topic: "Environment", example: "Cities need more sustainable transport systems." },
+  { word: "congestion", meaning: "交通拥堵；拥塞", topic: "Cities", example: "Traffic congestion is a common problem in large cities." },
+  { word: "subsidy", meaning: "补贴", topic: "Government", example: "The government could offer subsidies for public transport." },
+  { word: "curriculum", meaning: "课程体系", topic: "Education", example: "A balanced curriculum should include practical skills." },
+  { word: "distraction", meaning: "分心的事物", topic: "Study", example: "Mobile phones can become a major distraction for students." },
+  { word: "accessible", meaning: "可获得的；无障碍的", topic: "Society", example: "Online courses make education more accessible." },
+  { word: "innovation", meaning: "创新", topic: "Technology", example: "Technological innovation has changed the way we communicate." },
+  { word: "privacy", meaning: "隐私", topic: "Technology", example: "People are increasingly worried about online privacy." },
+  { word: "well-being", meaning: "身心健康；幸福感", topic: "Health", example: "Regular exercise is important for mental well-being." },
+  { word: "sedentary", meaning: "久坐的", topic: "Health", example: "A sedentary lifestyle may lead to health problems." },
+  { word: "commute", meaning: "通勤", topic: "Work", example: "A long commute can make people feel tired before work starts." },
+  { word: "flexible", meaning: "灵活的", topic: "Work", example: "Flexible working hours can improve productivity." },
+  { word: "preserve", meaning: "保护；保存", topic: "Culture", example: "Museums help preserve local history and culture." },
+  { word: "authentic", meaning: "真实的；地道的", topic: "Culture", example: "Tourists often look for authentic local experiences." },
+  { word: "affordable", meaning: "负担得起的", topic: "Money", example: "Young people need more affordable housing options." },
+  { word: "prioritize", meaning: "优先考虑", topic: "Planning", example: "Students should prioritize tasks when they are busy." },
+  { word: "efficient", meaning: "高效的", topic: "Productivity", example: "An efficient study plan saves time and reduces stress." },
+  { word: "evidence", meaning: "证据", topic: "Academic", example: "Academic writing should be supported by clear evidence." },
+  { word: "interpret", meaning: "理解；解释", topic: "Academic", example: "It is important to interpret data carefully." },
+  { word: "resilient", meaning: "有韧性的；适应力强的", topic: "Personal Growth", example: "Resilient learners recover quickly from setbacks." }
+];
+
+const listeningDrills = [
+  {
+    scene: "Campus",
+    title: "Library appointment",
+    audio: "The library workshop has been moved from Tuesday morning to Thursday afternoon.",
+    answer: ["library", "workshop", "Thursday", "afternoon"],
+    tip: "注意时间改动：from Tuesday morning to Thursday afternoon。"
+  },
+  {
+    scene: "Travel",
+    title: "Hotel booking",
+    audio: "The guest wants a quiet room on the third floor with breakfast included.",
+    answer: ["quiet", "third", "floor", "breakfast"],
+    tip: "雅思听力常考 room type, floor, meal included。"
+  },
+  {
+    scene: "Study",
+    title: "Course advice",
+    audio: "The tutor suggests choosing statistics because it will be useful for the research project.",
+    answer: ["statistics", "useful", "research", "project"],
+    tip: "听因果关系：because 后面通常是答案线索。"
+  },
+  {
+    scene: "Work",
+    title: "Part-time job",
+    audio: "Applicants need to be available on weekends and have basic computer skills.",
+    answer: ["weekends", "basic", "computer", "skills"],
+    tip: "招聘场景常考 availability 和 skills。"
+  }
+];
+
 const defaultState = {
   logs: {},
   words: [],
   promptIndex: 0,
-  records: []
+  records: [],
+  wordbook: {},
+  wordbookIndex: 0,
+  listeningIndex: 0
 };
 
 let state = loadState();
@@ -171,6 +228,9 @@ function loadState() {
     const loaded = { ...defaultState, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
     if (!Array.isArray(loaded.records)) loaded.records = [];
     if (!Array.isArray(loaded.words)) loaded.words = [];
+    if (!loaded.wordbook || typeof loaded.wordbook !== "object") loaded.wordbook = {};
+    if (typeof loaded.wordbookIndex !== "number") loaded.wordbookIndex = 0;
+    if (typeof loaded.listeningIndex !== "number") loaded.listeningIndex = 0;
     return loaded;
   } catch {
     return { ...defaultState };
@@ -501,6 +561,156 @@ function renderMockQuestions() {
   list.innerHTML = mockQuestions.map(item => `<li>${item}</li>`).join("");
 }
 
+function renderStudyTools() {
+  renderWordbookCard(false);
+  renderListeningDrill();
+  renderToolSpeaking();
+}
+
+function renderWordbookCard(showDetail) {
+  const item = ieltsWordbook[state.wordbookIndex % ieltsWordbook.length];
+  const progress = state.wordbook[item.word] || { seen: 0, level: "new" };
+  document.getElementById("bookProgress").textContent = `${state.wordbookIndex + 1} / ${ieltsWordbook.length}`;
+  document.getElementById("bookTopic").textContent = `${item.topic} · ${progress.level === "known" ? "已认识" : progress.level === "again" ? "再看看" : progress.level === "hard" ? "重点复习" : "新词"}`;
+  document.getElementById("bookTag").textContent = item.topic;
+  document.getElementById("bookWord").textContent = item.word;
+  document.getElementById("bookMeaning").textContent = item.meaning;
+  document.getElementById("bookExample").textContent = item.example;
+  document.getElementById("wordDetail").classList.toggle("show", showDetail);
+}
+
+function markWordbook(level) {
+  const item = ieltsWordbook[state.wordbookIndex % ieltsWordbook.length];
+  state.wordbook[item.word] = {
+    level,
+    seen: ((state.wordbook[item.word] || {}).seen || 0) + 1,
+    lastSeen: todayKey
+  };
+  addLearningRecord({
+    id: `book-${todayKey}-${item.word}-${Date.now()}`,
+    date: todayKey,
+    category: "words",
+    minutes: 2,
+    content: `词书：${item.word} (${level})`,
+    source: "wordbook"
+  });
+  state.wordbookIndex = (state.wordbookIndex + 1) % ieltsWordbook.length;
+  saveDataAndRefresh();
+  renderWordbookCard(false);
+}
+
+function speakText(text, rate = 0.86) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = rate;
+  window.speechSynthesis.speak(utterance);
+}
+
+function renderListeningDrill() {
+  const item = listeningDrills[state.listeningIndex % listeningDrills.length];
+  document.getElementById("listeningScene").textContent = item.scene;
+  document.getElementById("listeningTitle").textContent = item.title;
+  document.getElementById("listeningPrompt").textContent = "点击播放，先听大意，再输入关键词或整句。";
+  document.getElementById("dictationInput").value = "";
+  document.getElementById("listeningFeedback").textContent = "听力内容是原创雅思场景句，适合做 3-5 分钟低压力听写。";
+}
+
+function checkListeningDrill(showAnswer = false) {
+  const item = listeningDrills[state.listeningIndex % listeningDrills.length];
+  const input = document.getElementById("dictationInput").value.toLowerCase();
+  const hits = item.answer.filter(word => input.includes(word.toLowerCase()));
+  const score = Math.round((hits.length / item.answer.length) * 100);
+  const answerText = showAnswer ? `<p><strong>原文：</strong>${item.audio}</p>` : "";
+  document.getElementById("listeningFeedback").innerHTML = `
+    <p>关键词命中：${hits.length}/${item.answer.length} · ${score}%</p>
+    <p>${item.tip}</p>
+    ${answerText}
+  `;
+  if (input || showAnswer) {
+    addLearningRecord({
+      id: `listen-${todayKey}-${state.listeningIndex}-${Date.now()}`,
+      date: todayKey,
+      category: "listen",
+      minutes: 4,
+      content: `听力听写：${item.title}`,
+      source: "listening"
+    });
+    saveDataAndRefresh();
+  }
+}
+
+function nextListeningDrill() {
+  state.listeningIndex = (state.listeningIndex + 1) % listeningDrills.length;
+  saveState();
+  renderListeningDrill();
+}
+
+function renderToolSpeaking() {
+  const prompt = getCurrentPrompt();
+  document.getElementById("toolSpeakingType").textContent = prompt.type;
+  document.getElementById("toolSpeakingQuestion").textContent = prompt.question;
+  document.getElementById("toolSpeakingTip").textContent = prompt.hint;
+}
+
+let mediaRecorder = null;
+let recordedChunks = [];
+
+async function startSpeakingRecording() {
+  const status = document.getElementById("recordingStatus");
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    status.textContent = "当前浏览器不支持网页录音。可以用 iPhone 自带录音机录，再回这里写复盘。";
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = event => {
+      if (event.data.size > 0) recordedChunks.push(event.data);
+    };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: "audio/webm" });
+      document.getElementById("speakingPlayback").src = URL.createObjectURL(blob);
+      stream.getTracks().forEach(track => track.stop());
+      status.textContent = "录音完成。先听一遍，再写一句下次要改什么。";
+    };
+    mediaRecorder.start();
+    status.textContent = "正在录音。说 45-90 秒就可以，别追求完美。";
+  } catch (error) {
+    status.textContent = "没有拿到麦克风权限。请在 Safari/浏览器权限里允许麦克风，或用系统录音机。";
+  }
+}
+
+function stopSpeakingRecording() {
+  if (mediaRecorder && mediaRecorder.state !== "inactive") {
+    mediaRecorder.stop();
+  }
+}
+
+function saveToolSpeakingPractice() {
+  const prompt = getCurrentPrompt();
+  const note = document.getElementById("toolSpeakingNotes").value.trim();
+  addLearningRecord({
+    id: `speak-tool-${todayKey}-${Date.now()}`,
+    date: todayKey,
+    category: "speak",
+    minutes: 8,
+    content: note ? `口语录音：${note}` : `口语录音：${prompt.question}`,
+    source: "speaking-tool"
+  });
+  document.getElementById("recordingStatus").textContent = "已保存到学习记录。很好，这就是一次完整的口语练习。";
+  document.getElementById("toolSpeakingNotes").value = "";
+  saveDataAndRefresh();
+}
+
+function saveDataAndRefresh() {
+  saveState();
+  renderStats();
+  renderProgress();
+}
+
 function renderWords() {
   const list = document.getElementById("wordList");
   list.innerHTML = "";
@@ -574,6 +784,41 @@ document.getElementById("newPromptBtn").addEventListener("click", () => {
 document.getElementById("startTimerBtn").addEventListener("click", startTimer);
 document.getElementById("evaluateBtn").addEventListener("click", evaluateSpeaking);
 
+document.querySelectorAll(".tool-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    const tool = tab.dataset.tool;
+    document.querySelectorAll(".tool-tab").forEach(item => item.classList.toggle("active", item === tab));
+    document.querySelectorAll(".tool-pane").forEach(pane => pane.classList.toggle("active", pane.id === `tool-${tool}`));
+  });
+});
+
+document.getElementById("revealWordBtn").addEventListener("click", () => renderWordbookCard(true));
+document.getElementById("speakWordBtn").addEventListener("click", () => {
+  const item = ieltsWordbook[state.wordbookIndex % ieltsWordbook.length];
+  speakText(`${item.word}. ${item.example}`);
+});
+document.getElementById("wordHardBtn").addEventListener("click", () => markWordbook("hard"));
+document.getElementById("wordAgainBtn").addEventListener("click", () => markWordbook("again"));
+document.getElementById("wordKnownBtn").addEventListener("click", () => markWordbook("known"));
+
+document.getElementById("playListeningBtn").addEventListener("click", () => {
+  const item = listeningDrills[state.listeningIndex % listeningDrills.length];
+  speakText(item.audio, 0.82);
+});
+document.getElementById("checkListeningBtn").addEventListener("click", () => checkListeningDrill(false));
+document.getElementById("showListeningBtn").addEventListener("click", () => checkListeningDrill(true));
+document.getElementById("nextListeningBtn").addEventListener("click", nextListeningDrill);
+
+document.getElementById("toolNewSpeakingBtn").addEventListener("click", () => {
+  state.promptIndex = (state.promptIndex + 1) % prompts.length;
+  saveState();
+  renderPrompt();
+  renderToolSpeaking();
+});
+document.getElementById("recordSpeakingBtn").addEventListener("click", startSpeakingRecording);
+document.getElementById("stopSpeakingBtn").addEventListener("click", stopSpeakingRecording);
+document.getElementById("saveSpeakingPracticeBtn").addEventListener("click", saveToolSpeakingPractice);
+
 document.getElementById("wordForm").addEventListener("submit", (event) => {
   event.preventDefault();
   const input = document.getElementById("wordInput");
@@ -627,6 +872,7 @@ renderPrompt();
 renderWords();
 renderFunCards();
 renderMockQuestions();
+renderStudyTools();
 renderProgress();
 
 if ("serviceWorker" in navigator) {
