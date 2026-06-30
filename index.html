@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IELTS Pocket Garden</title>
+  <meta name="theme-color" content="#8fd6b5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="IELTS Garden">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">IELTS Pocket Garden</p>
+        <h1>每天 40 分钟内，慢慢长出英语力</h1>
+      </div>
+      <button class="icon-button" id="exportBtn" title="导出学习记录" aria-label="导出学习记录">↓</button>
+    </header>
+
+    <main>
+      <section class="panel hero-panel" id="today">
+        <div class="hero-copy">
+          <p class="date-line" id="todayText">今天</p>
+          <h2 id="dailyTitle">今日轻任务</h2>
+          <p id="dailyNote">先完成一个小任务就很好，学习不是每天都要冲刺。</p>
+        </div>
+        <div class="mascot" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="sprout">
+            <span></span>
+            <span></span>
+          </div>
+          <div class="pot"></div>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="学习概览">
+        <article class="stat-card">
+          <span id="focusMinutes">0</span>
+          <p>本周分钟</p>
+        </article>
+        <article class="stat-card">
+          <span id="doneDays">0</span>
+          <p>有学习的天数</p>
+        </article>
+        <article class="stat-card">
+          <span id="wordCount">0</span>
+          <p>累计词汇复习</p>
+        </article>
+      </section>
+
+      <section class="panel" id="progress">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Progress</p>
+            <h2>学习过程可视化</h2>
+          </div>
+          <span class="time-pill" id="monthTotal">0 min</span>
+        </div>
+        <div class="chart-card">
+          <h3>最近 7 天</h3>
+          <div class="week-chart" id="weekChart" aria-label="最近七天学习时间柱状图"></div>
+        </div>
+        <div class="chart-card">
+          <h3>本周分类时间</h3>
+          <div class="category-chart" id="categoryChart"></div>
+        </div>
+        <form class="record-form" id="recordForm">
+          <input id="recordContent" type="text" placeholder="记录学习内容：例如 Part 2 人物题录音复盘">
+          <input id="recordMinutes" type="number" min="1" max="40" placeholder="分钟">
+          <select id="recordCategory" aria-label="学习分类">
+            <option value="speak">口语</option>
+            <option value="listen">听力</option>
+            <option value="words">词汇</option>
+            <option value="read">阅读</option>
+            <option value="review">复盘</option>
+            <option value="fun">趣味输入</option>
+          </select>
+          <button class="primary" type="submit">记一笔</button>
+        </form>
+        <div class="record-list" id="recordList"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Today</p>
+            <h2>今天选 1-3 个就够</h2>
+          </div>
+          <span class="time-pill" id="timeTotal">0 / 40 min</span>
+        </div>
+        <div class="task-list" id="taskList"></div>
+        <div class="soft-reminder" id="completionMessage">完成任意一项就算今天有推进。</div>
+      </section>
+
+      <section class="panel" id="speaking">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Speaking First</p>
+            <h2>口语小练习与反馈</h2>
+          </div>
+          <button class="text-button" id="newPromptBtn">换题</button>
+        </div>
+        <div class="prompt-card">
+          <p class="prompt-label" id="promptType">Part 1</p>
+          <h3 id="speakingPrompt"></h3>
+          <p id="speakingHint"></p>
+          <div class="prompt-actions">
+            <button class="primary" id="startTimerBtn">开始 90 秒</button>
+            <span class="timer" id="timerText">01:30</span>
+          </div>
+        </div>
+        <div class="speaking-lab">
+          <label for="answerInput">回答后，把录音转写或关键词写在这里</label>
+          <textarea id="answerInput" rows="5" placeholder="例如：I usually take a short walk after class because it helps me clear my mind..."></textarea>
+          <div class="rubric-grid" aria-label="口语自评维度">
+            <label><input type="checkbox" id="rubricFluency"> 卡顿少，能说完整</label>
+            <label><input type="checkbox" id="rubricVocab"> 用了具体词或例子</label>
+            <label><input type="checkbox" id="rubricGrammar"> 时态和句子结构基本稳定</label>
+            <label><input type="checkbox" id="rubricPronunciation"> 重音/停顿听起来清楚</label>
+          </div>
+          <button class="primary" id="evaluateBtn">生成温和反馈</button>
+          <div class="feedback-card" id="feedbackCard">
+            <p>完成一次回答后点这里，会得到参考答案和下一轮改进建议。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="fun">
+        <p class="eyebrow">Fun Practice</p>
+        <h2>有趣一点的输入</h2>
+        <div class="fun-grid" id="funGrid"></div>
+      </section>
+
+      <section class="panel" id="plan">
+        <p class="eyebrow">Roadmap</p>
+        <h2>到 2027 暑假的节奏</h2>
+        <div class="phase-list">
+          <article class="phase">
+            <span>2026.07-09</span>
+            <h3>轻启动：习惯和口语脱敏</h3>
+            <p>每周 4 天，重点是 Part 1 流利度、听力精听 5 分钟、词汇复习节奏。不追求套题。</p>
+          </article>
+          <article class="phase">
+            <span>2026.10-12</span>
+            <h3>稳定积累：听说并行</h3>
+            <p>口语扩展到 Part 2，听力从句子听写过渡到 Section 2/3。每两周做一次轻量复盘。</p>
+          </article>
+          <article class="phase">
+            <span>2027.01-03</span>
+            <h3>题型熟悉：开始小模考</h3>
+            <p>加入阅读限时小组题和写作框架。每月一次半套模考，观察分项短板。</p>
+          </article>
+          <article class="phase">
+            <span>2027.04-06</span>
+            <h3>提分冲刺：真题和反馈</h3>
+            <p>口语录音复盘、听力整套训练、写作范文改写。每两周一次完整或接近完整模考。</p>
+          </article>
+          <article class="phase">
+            <span>2027.07-08</span>
+            <h3>考前稳态：减少焦虑</h3>
+            <p>保温复习、错题回看、口语题库轮转。考前 7 天不再硬塞新内容。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" id="review">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Words</p>
+            <h2>单词复习盒</h2>
+          </div>
+          <button class="text-button" id="addWordBtn">加词</button>
+        </div>
+        <form class="word-form" id="wordForm">
+          <input id="wordInput" type="text" placeholder="输入今天遇到的单词或短语">
+          <button class="primary" type="submit">保存</button>
+        </form>
+        <div class="word-list" id="wordList"></div>
+      </section>
+
+      <section class="panel" id="resources">
+        <p class="eyebrow">Resources</p>
+        <h2>教材与真题资源路线</h2>
+        <div class="resource-note">真题和教材请使用正版纸书、电子书或官方页面。这里提供练习路线、入口和原创仿真任务，不复制受版权保护的试卷原文。</div>
+        <div class="resource-grid">
+          <a href="https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-practice-tests" target="_blank" rel="noopener">British Council 免费练习</a>
+          <a href="https://ielts.org/take-a-test/preparation-resources" target="_blank" rel="noopener">IELTS.org 官方备考资源</a>
+          <a href="https://www.cambridgeenglish.org/learning-english/activities-for-learners/" target="_blank" rel="noopener">Cambridge English 活动</a>
+          <a href="https://www.bbc.co.uk/learningenglish/" target="_blank" rel="noopener">BBC Learning English</a>
+          <a href="https://www.cambridge.org/elt/catalog/english-exams-ielts" target="_blank" rel="noopener">Cambridge IELTS 官方书目</a>
+          <a href="https://ieltsliz.com/ielts-speaking-free-lessons-essential-tips/" target="_blank" rel="noopener">IELTS Liz 口语话题</a>
+        </div>
+        <div class="book-plan">
+          <article>
+            <h3>Cambridge IELTS Academic 系列</h3>
+            <p>从较新的 2-3 本开始。2026.10 前只做听力/阅读小块；2027.03 后再做整套，保留最新 1 本考前模拟。</p>
+          </article>
+          <article>
+            <h3>Official Cambridge Guide to IELTS</h3>
+            <p>适合系统理解题型和评分。你基础较好，不必逐页刷，优先看 Speaking、Listening 技巧和范例分析。</p>
+          </article>
+          <article>
+            <h3>Vocabulary for IELTS / Collocations</h3>
+            <p>不建议孤立背完整本。把高频主题词放进单词盒，用 1/3/7/14/30 天复习，并在口语题里说出来。</p>
+          </article>
+        </div>
+        <div class="mini-paper">
+          <h3>原创仿真小题</h3>
+          <ul id="mockList"></ul>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="主导航">
+      <a href="#today">今日</a>
+      <a href="#speaking">口语</a>
+      <a href="#progress">记录</a>
+      <a href="#resources">资源</a>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

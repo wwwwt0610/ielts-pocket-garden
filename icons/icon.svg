@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#fff8f1"/>
+  <circle cx="368" cy="126" r="46" fill="#ffe08a"/>
+  <path d="M255 336c-28-78-10-154 40-206" fill="none" stroke="#2f8f6a" stroke-width="28" stroke-linecap="round"/>
+  <path d="M250 220c-72-54-137-48-176 3 65 20 121 17 176-3z" fill="#8fd6b5"/>
+  <path d="M278 190c62-52 122-52 164-11-55 31-109 35-164 11z" fill="#8fd6b5"/>
+  <path d="M150 336h212l-24 82c-6 21-24 34-46 34h-72c-22 0-40-13-46-34l-24-82z" fill="#ffb59f"/>
+  <path d="M136 318h240v48H136z" rx="24" fill="#f49a83"/>
+  <text x="256" y="306" text-anchor="middle" font-family="Arial, sans-serif" font-size="78" font-weight="800" fill="#23312b">IELTS</text>
+</svg>

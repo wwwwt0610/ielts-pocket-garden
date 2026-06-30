@@ -1,0 +1,24 @@
+{
+  "name": "IELTS Pocket Garden",
+  "short_name": "IELTS Garden",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8f1",
+  "theme_color": "#8fd6b5",
+  "description": "A gentle IELTS study check-in app for speaking, listening, vocabulary review, and low-pressure progress.",
+  "icons": [
+    {
+      "src": "icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
