@@ -35,3 +35,4 @@ iPhone 不能直接把电脑里的 HTML 文件变成桌面 App。它需要先有
 ## 数据保存
 
 打卡、单词和复习次数保存在当前浏览器的 localStorage 中。右上角按钮可以导出 JSON 备份。
+Updated for GitHub Pages.
